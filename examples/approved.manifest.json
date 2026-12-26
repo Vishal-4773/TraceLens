@@ -1,0 +1,17 @@
+{
+  "schema": "tracelens-paired-v1",
+  "model_sha256": "1ea2ec3788331c56f1555d8cb084ebc646134a6cc27f2984afc9a012c032a7f0",
+  "predictions_sha256": "d7b8299968d10aa8c021e68022adaf71a9bbd8d0e32940958726c54be248814a",
+  "labels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ]
+}

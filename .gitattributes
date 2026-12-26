@@ -1,0 +1,7 @@
+examples/*.model.json -text
+examples/*.csv -text
+examples/*.manifest.json -text
+examples/blocked-demo.txt -text
+*.cmd text eol=crlf
+
+START_HERE.txt text eol=crlf

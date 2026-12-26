@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TraceLens | Release review</title><style>
+body{font:16px/1.45 system-ui,sans-serif;background:#f0f5f7;color:#132f44;margin:0}
+main{background:white;max-width:820px;margin:25px auto;padding:4%}
+header{background:#102e41;color:#fff;border-radius:14px;padding:22px 28px}
+header b{color:#96ecd7;letter-spacing:.13em;font-size:13px}h1{font-size:30px;margin:8px 0} h2{font-size:21px;margin-top:26px}
+p{margin:8px 0} code{display:block;overflow-wrap:anywhere;background:#f2f6f8;padding:7px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:left;border-bottom:1px solid #dbe6eb}
+th{background:#ecf6f4;color:#04695c}td:last-child{font-weight:600}
+small{color:#516b7a}section{break-inside:avoid}@media print{main{margin:0;padding:0}body{font-size:12px}header{border:1px solid #acbec3;color:#102e41}header b{color:#00776a}}
+</style><main><header><b>TRACELENS &nbsp; / &nbsp; RELEASE LAB &nbsp; / &nbsp; HOLD</b><h1>Handwritten digit classifier</h1><p>Hold this candidate for review. Check the fingerprint and the macro F1 change below.</p></header>
+<p><small>Run at 2026-12-25T04:28:50.296668+00:00 · isolated demonstration</small></p>
+<section><h2>What changed on 450 held-out images?</h2>
+<table><tr><th>Measure</th><th>Reference</th><th>Candidate</th><th>Change</th></tr><tr><td>Training examples</td><td>1347</td><td>100</td><td>Smaller training set</td></tr><tr><td>Accuracy</td><td>96.89%</td><td>88.67%</td><td>-8.22 pp</td></tr><tr><td>Macro F1</td><td>96.88%</td><td>88.48%</td><td>-8.39 pp</td></tr><tr><td>Errors</td><td>14</td><td>51</td><td>+37</td></tr></table>
+<p>The two models disagree on <b>45</b> images. The candidate made 39 new errors, corrected 2 errors and changed one wrong answer into another on 4 images.</p>
+<p>The demo allows a drop of up to 2 percentage points in macro F1. Each digit has equal weight. The abbreviation pp means percentage points.</p></section>
+<section><h2>File integrity</h2>
+<p>Approved reference SHA-256</p><code>1ea2ec3788331c56f1555d8cb084ebc646134a6cc27f2984afc9a012c032a7f0</code>
+<p>Observed SHA-256 for the candidate · Changed</p><code>2dfb572d0cd5c89f48ac7dabe151561c0853c6e9d71c8d0c31d32a9db4156690</code>
+<p>Approval applies to exact bytes. A different file needs a separate review, even for a planned update. A mismatch alone cannot establish malicious intent.</p></section>
+<section><h2>Recall for each true digit</h2><table><tr><th>Digit</th><th>Reference</th><th>Candidate</th><th>Change</th></tr><tr><td>0</td><td>97.8%</td><td>97.8%</td><td>+0.0 pp</td></tr><tr><td>1</td><td>91.3%</td><td>80.4%</td><td>-10.9 pp</td></tr><tr><td>2</td><td>100.0%</td><td>95.5%</td><td>-4.5 pp</td></tr><tr><td>3</td><td>100.0%</td><td>87.0%</td><td>-13.0 pp</td></tr><tr><td>4</td><td>100.0%</td><td>93.3%</td><td>-6.7 pp</td></tr><tr><td>5</td><td>95.7%</td><td>89.1%</td><td>-6.5 pp</td></tr><tr><td>6</td><td>97.8%</td><td>95.6%</td><td>-2.2 pp</td></tr><tr><td>7</td><td>100.0%</td><td>93.3%</td><td>-6.7 pp</td></tr><tr><td>8</td><td>93.0%</td><td>55.8%</td><td>-37.2 pp</td></tr><tr><td>9</td><td>93.3%</td><td>97.8%</td><td>+4.4 pp</td></tr></table></section>
+<section><h2>How to reproduce the comparison</h2>
+<p>Run <b>python -m tracelens.release</b> from the project folder. Both runs use the UCI digits data packaged with scikit-learn. Divide pixels by 16. Hold out 25% of images using a stratified split with seed 42. Fit logistic regression twice with C = 3 and the LBFGS solver. The candidate uses a stratified subset with seed 2026.</p>
+<p>The split is by image. Performance on new writers remains unknown. These results measure digit classification. They do not estimate malware detection accuracy.</p>
+<small>Python 3.12.16 · scikit-learn 1.8.0 · NumPy 2.3.5 · UCI Optical Recognition of Handwritten Digits, E. Alpaydin and C. Kaynak.</small></section></main></html>

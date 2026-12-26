@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TraceLens · Alert quality</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102f43;background:#f1f5f7;font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}header{background:#102e41;color:white}main,nav{max-width:1150px;width:94%;margin:auto}nav,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:17px 0}nav strong{font-size:21px;letter-spacing:-.5px}nav span{color:#b4cbd8;border-left:1px solid #4b697a;padding-left:15px}
+nav small{margin-left:auto;font-weight:700;color:#8ef1d2;letter-spacing:1.2px}main{padding:26px 0 36px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.1vw,38px);line-height:1.17;letter-spacing:-1.2px;margin-bottom:7px}h2{font-size:19px;letter-spacing:-.35px}
+p,small,.sub{color:#4c6778}small{font-size:13px}button,select{font:600 14px "Segoe UI",Arial,sans-serif;color:#173c50;border:1px solid #c8d7de;background:#fff;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover,select:hover{background:#eaf7f4;border-color:#288975}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3272cd;outline-offset:2px}
+.primary,button.chosen{background:#006d60;color:white;border-color:#006d60}.grow{flex:1;min-width:230px}.top{margin-bottom:21px}
+.panel,.stat{background:white;border:1px solid #d6e1e6;border-radius:14px;padding:21px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px}.stat{padding:16px 19px}.stat b{font-size:31px;display:block;letter-spacing:-1px;margin:2px 0;line-height:1.25}
+.stat span{color:#486271;font-size:14px;font-weight:600}.stat:first-child b{color:#006d60}.stat:last-child b{color:#a84b18}
+.pair{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.panel h2+small{display:block;margin-top:3px}
+#cut{font:600 22px Consolas,monospace;color:#006d60}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+input[type=range]{width:100%;margin:7px 0;accent-color:#007b68;cursor:ew-resize}
+.labels,.matrix .flex{justify-content:space-between}.labels{display:flex;font-size:12px;color:#506c7b}
+#insight{padding:12px 14px;background:#eaf7f4;color:#104f4b;border-radius:9px;margin-top:15px;font-size:14px;min-height:64px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 9px}.cells button{text-align:left;font-weight:500;border:1px solid transparent;padding:10px 13px;font-size:14px;background:#e6f6f2;color:#145951}.cells button:nth-child(2),.cells button:nth-child(3){background:#fff1e2;color:#873e14}.cells b{font-size:25px;display:block}.cells button:hover,.cells button.active{border-color:currentColor}.cells button.active{box-shadow:inset 0 0 0 1px currentColor}
+.panel.wide{margin-top:14px}.scroll{overflow:auto;max-height:385px;margin:17px -8px 5px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #e6edf0}
+th{position:sticky;top:0;background:#eff4f7;color:#415f70;font-size:13px}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:last-child,th:last-child{text-align:left}td:first-child{color:#658091}tr:hover td{background:#f4faf9}td select{padding:6px 7px}
+.safe{color:#056d60}.warn{color:#a34511}details{margin-top:15px}summary{cursor:pointer;color:#174f65;font-weight:600}details p{margin-top:10px;max-width:95ch}
+#review{margin-bottom:14px;border-left:4px solid #047b69}#review p{margin:8px 0 12px}
+@media(max-width:820px){.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding:13px}.panel{padding:16px}.stat b{font-size:27px}nav span{display:none}.top{align-items:flex-start}.top .grow{min-width:100%}main{padding-top:18px}.stat small{font-size:12px}}
+@media print{body{background:white}.actions,.controls,input,.labels,select,#review,.scroll,details{display:none}nav{color:#133546}nav small,nav span{color:#194d59}.pair{display:block}.panel{break-inside:avoid;margin:10px 0}.stats{grid-template-columns:repeat(4,1fr)}.stat{padding:10px}.cells button{border:1px solid currentColor}.wide{display:none}}
+</style>
+<header><nav>
+<svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#93ead5"/><path d="M4 17h6l4-9 4 16 4-11 2 4h4" fill="none" stroke="#103247" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<strong>TraceLens</strong><span>Alert quality lab</span><small id="mode"></small>
+</nav></header>
+<main>
+<div class="flex top"><div class="grow"><h1 id="heading">Which alerts deserve a review?</h1><p id="intro"></p></div>
+<div class="actions flex"><button id="save">Save JSON</button><button class="primary" id="print">Print report</button></div></div>
+<section class="panel" id="review" hidden><h2>Label the intervals you recognize</h2>
+<p>Use independent activity notes to decide what needed review. Leave uncertain rows unlabelled. Include ordinary activity as well as unusual activity. Scores stay hidden until you finish.</p>
+<div class="flex"><button id="finish" class="primary">Show results</button><span id="count"></span></div></section>
+<div id="results">
+<div class="stats" aria-live="polite">
+<div class="stat"><span>Precision</span><b id="precision"></b><small id="prec"></small></div>
+<div class="stat"><span>Recall</span><b id="recall"></b><small id="rec"></small></div>
+<div class="stat"><span>F1 score</span><b id="f1"></b><small>Balances precision and recall</small></div>
+<div class="stat"><span>False alarm rate</span><b id="fpr"></b><small id="rate"></small></div>
+</div>
+<div class="pair">
+<section class="panel"><div class="flex"><h2 class="grow">Review threshold</h2><output id="cut" for="slider"></output></div>
+<p>Flag an interval when its model score falls below this value.</p>
+<div class="controls"><button id="zero">Live default</button><button id="tuned">Calibrated</button><button id="edit" hidden>Edit labels</button></div>
+<input id="slider" aria-label="Review threshold" type="range" min="-300" max="300" step="1" value="0">
+<div class="labels"><span>Fewer alerts</span><span>More alerts</span></div>
+<div id="insight"></div>
+</section>
+<section class="panel matrix"><div class="flex"><h2>Decisions</h2><small id="alerts"></small></div>
+<div class="cells">
+<button data-key="tp">Correct alerts<b id="tp"></b></button>
+<button data-key="fp">False alarms<b id="fp"></b></button>
+<button data-key="fn">Missed cases<b id="fn"></b></button>
+<button data-key="tn">Correctly quiet<b id="tn"></b></button>
+</div><small>Select a count to inspect those intervals below.</small>
+</section>
+</div>
+</div>
+<section class="panel wide" id="cases">
+<div class="flex"><div class="grow"><h2>Interval explorer</h2><small id="rows"></small></div>
+<select id="filter" aria-label="Filter decisions"><option value="all">All decisions</option><option value="fp">False alarms</option><option value="fn">Missed cases</option><option value="tp">Correct alerts</option><option value="tn">Correctly quiet</option></select>
+</div>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+<small id="guide"></small>
+</section>
+<details class="panel"><summary>How the evaluation works</summary>
+<p id="method"></p>
+<p>Precision asks how many alerts deserved review. Recall asks how many review cases were found. False alarm rate is the share of ordinary intervals flagged. F1 is the harmonic mean of precision and recall. A dash means there is no denominator for that calculation.</p>
+<p>Each row represents one second. A single incident can span many rows. Model scores are signed margins. Moving the threshold here only changes this report. Alerts never establish that a file is malicious.</p>
+</details>
+</main>
+<script type="application/json" id="payload">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent), demo=data.demo;
+const names={tp:"Correct alert",fp:"False alarm",fn:"Missed case",tn:"Correctly quiet"};
+let editing=!demo;
+const limit=Math.max(300,...data.rows.map(r=>Math.ceil(Math.abs(r.score)*1000)+1));
+$("slider").min=-limit;$("slider").max=limit;
+const threshold=()=>Number($("slider").value)/1000;
+const signed=n=>(n>0?"+":"")+n.toFixed(3);
+const ratio=(n,d)=>d?n/d:null;
+const percent=v=>v===null?"—":(100*v).toFixed(1)+"%";
+const verdict=(r,t)=>r.y===null?"unknown":r.score<t?(r.y?"tp":"fp"):(r.y?"fn":"tn");
+function metric(t) {
+ const out={tp:0,fp:0,fn:0,tn:0,unknown:0};
+ data.rows.forEach(r=>out[verdict(r,t)]++);
+ const {tp,fp,fn,tn}=out;
+ return {...out,precision:ratio(tp,tp+fp),recall:ratio(tp,tp+fn),fpr:ratio(fp,fp+tn),f1:ratio(2*tp,2*tp+fp+fn)};
+}
+$("mode").textContent=demo?"SYNTHETIC DEMO":"LOCAL HISTORY";
+$("intro").textContent=demo?"200 held-out, simulated seconds · Isolation Forest · No live changes":"Local one-second samples · Only labeled rows count toward results";
+$("method").textContent=demo?
+"Training used 30 synthetic desktop intervals with 10 additional checks. On a separate set of 200, the calibrated threshold maximized recall within a 5% false alarm budget. Its calibration false alarm rate was "+percent(data.calibration.fpr)+". The 200 test rows shown here include 160 ordinary intervals and 40 scripted review cases. These results describe the simulation only. Malware detection accuracy remains unknown. Exploring test results is useful for learning. Use fresh validation data before selecting a production threshold.":
+"TraceLens included recent scored intervals from this profile, oldest first. The five visible features provide context. Other system I/O features can also contribute to a score. Labels come from your review and are independent of feedback in the desktop app. Reviewing only flagged cases would bias the results. Time of day and measurements may be sensitive. Save your labels with Save JSON before closing this page.";
+$("tuned").hidden=!demo;
+$("edit").hidden=demo;
+$("guide").textContent=demo?"Scheduled backups and software updates count as ordinary activity. Unexpected bursts are scripted cases for review.":"Unlabeled intervals are excluded from results. Labels are held in this tab until you save a JSON copy.";
+// Cache the baseline between edits. The threshold changes much more often than labels.
+let baseline, frame=0;
+function scheduleDraw(){
+ if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()});
+}
+function draw() {
+ if(frame){cancelAnimationFrame(frame);frame=0}
+ if(!baseline)baseline=metric(0);
+ const t=threshold(),m=t===0?baseline:metric(t),base=baseline,n=data.rows.length-m.unknown;
+ $("review").hidden=!editing;$("results").hidden=editing;$("filter").hidden=editing;
+ $("print").disabled=editing;$("save").textContent=editing?"Save labels":"Save JSON";
+ $("count").textContent=n+" of "+data.rows.length+" labeled";
+ $("finish").disabled=!n;
+ $("cut").textContent=signed(t);
+ $("zero").classList.toggle("chosen",t===0);
+ $("tuned").classList.toggle("chosen",t===data.chosen);
+ for(const k of ["precision","recall","fpr","f1"])$(k).textContent=percent(m[k]);
+ for(const k in names)$(k).textContent=m[k];
+ $("prec").textContent=m.tp+" correct out of "+(m.tp+m.fp)+" alerts";
+ $("rec").textContent=m.tp+" found out of "+(m.tp+m.fn)+" cases";
+ $("rate").textContent=m.fp+" flagged out of "+(m.fp+m.tn)+" ordinary";
+ $("alerts").textContent=(m.tp+m.fp)+" alerts / "+n+" labeled";
+ const delta=(q,label)=>q===0?"no change in "+label:Math.abs(q)+(q<0?" fewer ":" more ")+label;
+ $("insight").textContent=t===0?(demo?"Try Calibrated to see how reducing false alarms affects missed cases. The live app keeps its original threshold.":"These are results for your labeled intervals at the live threshold. Check that both types of activity are represented."):"Compared with the live default, "+delta(m.fp-base.fp,"false alarms")+" and "+delta(m.fn-base.fn,"missed cases")+". This preview does not modify the detector.";
+ list();
+}
+function cell(tr,tag,v,cls=""){const el=document.createElement(tag);el.textContent=v;el.className=cls;tr.append(el);return el}
+// Build each row once, then update only changed decisions and visibility.
+let rowViews=[], previousMode=null, emptyRow;
+function buildTable(){
+ const head=document.createElement("tr");
+ for(const label of ["# ",demo?"Scenario":"Time","CPU %","RAM %","Starts","Exits","Changes",...(editing?["Review label"]:["Score","Decision"])])cell(head,"th",label);
+ $("thead").replaceChildren(head);
+ const body=document.createDocumentFragment();
+ rowViews=data.rows.map((r,i)=>{
+  const tr=document.createElement("tr");
+  cell(tr,"td",i+1);cell(tr,"td",r.name);
+  r.x.forEach(v=>cell(tr,"td",v));
+  let decision=null;
+  if(editing){
+   const select=document.createElement("select");
+   select.setAttribute("aria-label","Label interval "+(i+1));
+   for(const [v,txt] of [["","Unlabeled"],["0","Ordinary"],["1","Needs review"]])select.add(new Option(txt,v));
+   select.value=r.y===null?"":String(r.y);
+   select.onchange=()=>{
+    r.y=select.value===""?null:Number(select.value);baseline=null;
+    const n=data.rows.filter(q=>q.y!==null).length;
+    $("count").textContent=n+" of "+data.rows.length+" labeled";$("finish").disabled=!n;
+   };
+   cell(tr,"td","").append(select);
+  }else{
+   cell(tr,"td",r.score.toFixed(5));decision=cell(tr,"td","");
+  }
+  body.append(tr);
+  return {tr,decision,key:null};
+ });
+ emptyRow=document.createElement("tr");
+ cell(emptyRow,"td","No intervals in this group.").colSpan=editing?8:9;
+ body.append(emptyRow);
+ $("tbody").replaceChildren(body);
+ previousMode=editing;
+}
+function list(){
+ const t=threshold(), filter=$("filter").value;
+ if(previousMode!==editing)buildTable();
+ document.querySelectorAll(".cells button").forEach(b=>b.classList.toggle("active",b.dataset.key===filter));
+ let count=0;
+ rowViews.forEach((view,i)=>{
+  const key=verdict(data.rows[i],t);
+  const hidden=!editing&&(key==="unknown"||(filter!=="all"&&key!==filter));
+  if(view.tr.hidden!==hidden)view.tr.hidden=hidden;
+  if(hidden)return;
+  count++;
+  if(!editing&&view.key!==key){
+   view.key=key;
+   view.decision.textContent=names[key];
+   view.decision.className=key==="fp"||key==="fn"?"warn":"safe";
+  }
+ });
+ emptyRow.hidden=count!==0;
+ $("rows").textContent=count+" intervals shown"+(demo?"":" · Oldest first");
+}
+$("slider").oninput=scheduleDraw;
+$("slider").onchange=()=>{if(frame)draw()};
+$("zero").onclick=()=>{$("slider").value=0;draw()};
+$("tuned").onclick=()=>{$("slider").value=Math.round(1000*data.chosen);draw()};
+$("filter").onchange=list;
+document.querySelectorAll(".cells button").forEach(b=>b.onclick=()=>{$("filter").value=b.dataset.key;list();$("cases").scrollIntoView({block:"nearest"})});
+$("finish").onclick=()=>{editing=false;$("filter").value="all";draw()};
+$("edit").onclick=()=>{editing=true;draw()};
+$("print").onclick=()=>{if(frame)draw();window.print()};
+$("save").onclick=()=>{
+ const summary={schema:"tracelens-quality-v1",source:demo?"synthetic":"local manual labels",threshold:threshold(),unit:"one second",rule:"score < threshold",metrics:metric(threshold()),default:metric(0),features:["CPU %","RAM %","starts","exits","folder changes"],rows:data.rows};
+ if(editing){delete summary.metrics;delete summary.default;summary.rows=data.rows.map(({name,x,y})=>({name,x,y}))}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(summary,null,2)],{type:"application/json"}));a.download=demo?"TraceLens_Synthetic.json":"TraceLens_Local.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+draw();
+</script>
+</html>

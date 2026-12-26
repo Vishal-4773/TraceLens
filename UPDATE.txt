@@ -1,0 +1,30 @@
+TraceLens 2.0.1 | Update for the original TraceLens 2.0 Windows build
+
+Save any pending reviews before closing. Closing ends the current live session.
+1. Close TraceLens and extract this ZIP.
+2. Press Windows + R. Paste the following folder location and press Enter.
+
+%LOCALAPPDATA%\Programs\TraceLens 2.0\app\tracelens
+
+3. Confirm the folder already contains dashboard.py. Copy ONLY dashboard.py
+   from the top of the extracted folder into it and choose Replace.
+4. Reopen TraceLens with the usual shortcut. Look for version 2.0.1.
+
+If you use the Python source edition, the folder is tracelens next to run.py.
+If you edited dashboard.py, keep your own backup before applying this change.
+If the folder or file is missing, stop. Do not create it or change permissions.
+To revert, close the app and copy the original dashboard.py from Restore_2.0
+to the same folder. The included original matches the 2.0 Windows build.
+
+Alerts > What counts? explains the Defender count in the language chosen in
+Assistant. Listening with zero shown means no matching records were displayed.
+Earlier events, SmartScreen messages and ML alerts are separate. Use Windows
+Security > Protection history for prior security actions.
+
+The default Review queue counts unreviewed High, Medium and repeated Low
+groups. Choose Single lows to inspect isolated unreviewed Low groups, or
+Unreviewed for all pending groups. This filter changes the ML queue and badge.
+The model, session storage limits, raw scores, daily totals, Defender and watch
+signals are unchanged. A single low alert can still be worth investigating.
+
+Tested on Linux with simulated event data. Native Windows checks are pending.

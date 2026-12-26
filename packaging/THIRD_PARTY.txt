@@ -1,0 +1,22 @@
+TraceLens 2.0 | Windows x64 distribution
+
+The runtime is distributed as separate files. Its components retain their
+respective licenses. See runtime/LICENSE.txt and each package's dist-info
+directory under runtime/Lib/site-packages for embedded notices and licenses.
+
+Qt, Qt for Python (PySide6 Essentials) and Shiboken6 6.10.3
+Copyright The Qt Company Ltd and other contributors. Dynamic libraries
+distributed under GNU LGPL version 3. See notices/LGPL-3 and notices/GPL-3.
+You may replace or relink these components with compatible modified versions
+and reverse engineer for debugging such modifications. Keep the matching
+architecture, Python ABI and folder structure. Corresponding source archives
+are available from the upstream project at
+https://download.qt.io/archive/qt/6.10/6.10.3/submodules/
+https://download.qt.io/official_releases/QtForPython/pyside6/
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.10.3
+
+CPython 3.14.11   https://www.python.org/downloads/source/
+NumPy, SciPy, scikit-learn, joblib, psutil, pywin32 and threadpoolctl
+are from the Python Package Index. Exact versions and archive fingerprints
+are in packaging/hashes.json in the companion source release. Selected
+plugins, tests, documentation and optional modules were omitted for size.

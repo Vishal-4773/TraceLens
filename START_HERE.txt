@@ -1,0 +1,45 @@
+TRACELENS   |   2.0 SOURCE EDITION FOR WINDOWS
+
+For a quick tour open docs/index.html. For a live app without a separate
+Python setup use the companion Windows installer ZIP. See README.md.
+
+Open docs\alert-quality.html for the offline demo after extraction.
+In the app use Alerts > Alert quality lab or History > Evaluate history.
+
+Extract the complete ZIP to its own folder first. No older project is needed.
+
+Live ML uses one-second intervals. Allow about 40 seconds of varied activity
+for initial learning. Check History to see each valid interval. The lab demo
+keeps its own 10-second example.
+
+The baseline grows toward 300 samples in the background. You can pause
+this growth on Overview. Similar alerts within 10 seconds can share a row.
+A high priority means the activity was unusual. It does not prove malware.
+
+Open Alerts, double-click a group, choose your assessment and Save review.
+Choose Expected and tick Use this peak sample for learning only if you
+verified the activity. To undo it, select Saved reviews from the dropdown,
+double-click the review, uncheck the box and save.
+
+Double-click START.cmd for live monitoring and the Protection tab.
+Select an ML alert and click Open review, or double-click the row.
+Press F12 on the dashboard to check timing after a slow click.
+Overview shows CPU, memory, disk and network during learning.
+Compare readings shows combined app and monitor usage below the system table.
+The Processes tab needs two updates for CPU percentages.
+For a missing reading, open Compare readings, choose Processor time
+and select Auto or your connected disk and network adapter.
+Double-click TraceLens_Lab.cmd for the safe interview demo.
+
+Both launchers use the same private Python environment in this folder.
+First launch uses your installed 64-bit Python 3.10 or newer and asks before downloading packages.
+Python 3.12 is optional. If setup fails, keep the screen open to see the error.
+You do not need to type commands, edit settings or run as administrator.
+The first download may take a few minutes.
+
+For a preview without Python, open docs\installer-demo.png and
+docs\release-review.html.
+
+The demo uses harmless data. For real EXE and MSI checks, select Protection
+in the live dashboard. TraceLens can refuse launches through its own window.
+Keep Windows Security active for programs launched anywhere else.
