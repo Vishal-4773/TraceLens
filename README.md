@@ -37,7 +37,7 @@ Extract this ZIP to a new writable folder. All project source, model examples, t
 | **START.cmd** | Live system monitor, Windows events, Protection, ML alerts and model checks |
 | **TraceLens_Lab.cmd** | A safe block decision, an interactive anomaly investigation and the model release lab |
 
-The launchers use a compatible existing project environment or the default 64-bit Python 3.10 or newer available through py or python. If a previous .venv is unusable, setup tries .venv-tracelens separately. The first launch asks for permission before installing dependencies from PyPI into a local virtual environment. Declining leaves the app closed. The optional launchers are plain text. An interactive first run asks before installing packages. The launchers require no administrator access and leave security settings unchanged. Dependencies still carry normal third-party software risks. No manual terminal setup is required. For a quick preview without installing anything, open [the decision screenshot](docs/installer-demo.png) or [the model report](docs/release-review.html).
+The launchers use a compatible existing project environment or the default 64-bit Python 3.10 or newer available through py or python. If a previous .venv is unusable, setup tries .venv-tracelens separately. The first launch asks for permission before installing dependencies from PyPI into a local virtual environment. Declining leaves the app closed. The optional launchers are plain text. An interactive first run asks before installing packages. The launchers require no administrator access and leave security settings unchanged. Dependencies still carry normal third-party software risks. No manual terminal setup is required. For a quick preview without installing anything, open [the model report](docs/release-review.html).
 
 ## Understand an alert
 
@@ -63,27 +63,21 @@ py -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-After setup, use the final command to run again. For the lab, add `--interview`.
+After setup, use the final command to run again.
 The CMD files are optional. `START.cmd check` checks setup without installing packages or opening the app. `START.cmd setup` explicitly authorizes a dependency install for automation.
 
 ## Installer protection
 
 Use **Protection → Check installer** to verify a local EXE or MSI before opening it through TraceLens. The program requests a Windows antimalware scan, verifies protection status and checks the publisher signature. If evidence is incomplete, launch stays disabled. Microsoft Defender or your active endpoint product handles protection outside this app. Read the [scope and decision guide](docs/protection.md).
 
-![Harmless file denied in interview mode](docs/installer-demo.png)
+## Try the model comparison
 
-## Interview demo
-
-1. Start **TraceLens_Lab.cmd**. The app reads an ordinary text marker and blocks it using an exact SHA-256 rule. The demo does not run malware.
-2. Click **Investigate ML alert**. Explore a simulated backup scored by a trained Isolation Forest. Label the expected activity and export the redacted summary.
-3. Click **Open ML release lab**. The lab trains two digit classifiers locally, then evaluates them on the same 450 held-out images.
-
-### Try the model comparison
+After setup, run `.\.venv\Scripts\python.exe run.py --demo` in PowerShell. The lab trains two digit classifiers locally and evaluates both on the same 450 held-out images.
 
 1. Click **Stage candidate**. TraceLens replaces a temporary copy of a model in its own lab and displays **HOLD**.
 2. Click the orange **10** at row **8**, column **1**. Click **Next** to see the images where the candidate mistook an eight for a one.
 3. Open **View evidence** for the two fingerprints and the quality rule. Click **Export report** and choose a new HTML or JSON filename.
-4. Click **Restore demo** for the next person. Closing the lab removes its temporary files. Your exports stay where you saved them.
+4. Click **Restore demo** to reset the lab. Closing the lab removes its temporary files. Your exports stay where you saved them.
 
 ## Performance and startup
 
@@ -154,7 +148,6 @@ On Linux, use `python3 -m venv .venv` and replace `.\.venv\Scripts\python.exe` w
 
 | File | What to look for |
 |---|---|
-| [Interview walkthrough](docs/interview.md) | A 90-second demo, questions, résumé wording and Windows checks |
 | [Architecture and evaluation](docs/design.md) | Data flow, limitations, threat model, storage and sources |
 | [Checking another model](docs/your-model.md) | File registration, paired CSV, trust and exit codes |
 | [Training and scoring](tracelens/release.py) | Training split, metric calculation and prediction verification |
