@@ -23,7 +23,10 @@ def main():
         root = Path(tmp)
         os.environ["LOCALAPPDATA"] = tmp
         app = W.QApplication([])
-        win = Dashboard(root / "observations", "check")
+        # Only the default TraceLab folder is auto-created by Collector.
+        watched = root / "observations"
+        watched.mkdir()
+        win = Dashboard(watched, "check")
         win.show()
         start = time.monotonic()
         state = []

@@ -13,6 +13,7 @@ import stat
 import sys
 from pathlib import Path
 
+_WINDOWS = os.name == "nt"
 MAX_BYTES = 512 * 1024 * 1024
 
 
@@ -24,7 +25,10 @@ def digest_ref(value):
 
 
 def identity(st):
-    return (st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+    # On Windows, lstat and fstat can represent different clocks in st_ctime.
+    # Compare birth times across APIs, then check each ctime against its own baseline.
+    stamp = getattr(st, "st_birthtime_ns", st.st_ctime_ns) if _WINDOWS else st.st_ctime_ns
+    return (st.st_dev, st.st_ino, st.st_mtime_ns, stamp, st.st_size)
 
 
 def fingerprint(path, cancelled=lambda: False):
@@ -46,7 +50,8 @@ def fingerprint(path, cancelled=lambda: False):
     digest = hashlib.sha256()
     size = 0
     with os.fdopen(os.open(path, flags), "rb") as handle:
-        if identity(os.fstat(handle.fileno())) != identity(before):
+        opened = os.fstat(handle.fileno())
+        if not stat.S_ISREG(opened.st_mode) or identity(opened) != identity(before):
             raise ValueError("File changed while opening. Check again.")
         while True:
             if cancelled():
@@ -59,10 +64,15 @@ def fingerprint(path, cancelled=lambda: False):
                 raise ValueError("File grew beyond the 512 MiB limit.")
             digest.update(block)
         after = os.fstat(handle.fileno())
+    final = path.lstat()
     if (
         size != before.st_size
         or identity(before) != identity(after)
-        or identity(path.lstat()) != identity(before)
+        or not stat.S_ISREG(final.st_mode)
+        or getattr(final, "st_file_attributes", 0) & 0x400
+        or opened.st_ctime_ns != after.st_ctime_ns
+        or before.st_ctime_ns != final.st_ctime_ns
+        or identity(final) != identity(before)
     ):
         raise ValueError("File changed while reading. Check again.")
     return digest.hexdigest(), size
