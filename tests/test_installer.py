@@ -36,8 +36,9 @@ def fake_stream(path):
 
 
 class FakeAmsi:
-    def __init__(self, status=0):
+    def __init__(self, status=0, result=32768):
         self.status = status
+        self.result = result
         self.closed = False
 
     def AmsiInitialize(self, name, ptr):
@@ -46,7 +47,8 @@ class FakeAmsi:
 
     def AmsiScanBuffer(self, context, buffer, length, name, session, out):
         self.contents = ctypes.string_at(buffer, length)
-        out._obj.value = 32768
+        if self.result is not None:
+            out._obj.value = self.result
         return self.status
 
     def AmsiUninitialize(self, ctx):
@@ -103,10 +105,18 @@ class Policy(TestCase):
         self.assertEqual(e.amsi_scan(b"abc\0xyz", "text", fake), 32768)
         self.assertEqual(fake.contents, b"abc\0xyz")
         self.assertTrue(fake.closed)
-        fake = FakeAmsi(-1)
-        with self.assertRaises(e.Refused):
-            e.amsi_scan(b"ordinary text", "file", fake)
-        self.assertTrue(fake.closed)
+
+    def test_amsi_requires_both_success_and_a_written_result(self):
+        for code in (0, 1):
+            fake = FakeAmsi(result=code)
+            self.assertEqual(e.amsi_scan(CONTENT, "file", fake), code)
+            self.assertTrue(fake.closed)
+        for status, result in ((-1, 0), (0, None)):
+            with self.subTest(status=status, result=result):
+                fake = FakeAmsi(status, result)
+                with self.assertRaisesRegex(e.Refused, "usable scan result"):
+                    e.amsi_scan(CONTENT, "file", fake)
+                self.assertTrue(fake.closed)
 
     def test_timeout(self):
         with patch.object(e.subprocess, "run", side_effect=TimeoutExpired("scan", 48)):
@@ -148,8 +158,18 @@ class Policy(TestCase):
             p.write_bytes(CONTENT)
             with e.pinned(p) as stream:
                 self.assertEqual(stream.read(), CONTENT)
-            self.assertIsInstance(e.amsi_scan(CONTENT, "TraceLens harmless bytes"), int)
-            self.assertEqual(e.scan_process(p)["state"], "HELD")
+            # Exercise the real worker once. An unsigned file must stay closed
+            # even on a Windows host whose AMSI provider returns no verdict.
+            item = e.scan_process(p)
+            self.assertEqual(item["state"], "HELD", item["reason"])
+            self.assertFalse(e.may_review(item))
+            if "amsi" in item:
+                self.assertIs(type(item["amsi"]), int)
+                self.assertEqual(item["digest"], DIGEST)
+            else:
+                # A timeout, broken worker or unrelated refusal must still fail.
+                self.assertEqual(item["reason"], "Windows did not return a usable scan result.")
+                print("Live AMSI returned no verdict. Verified that the worker held the file.")
 
 
 class Screens(TestCase):
