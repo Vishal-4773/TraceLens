@@ -70,7 +70,13 @@ if not "%ERRORLEVEL%"=="0" goto fail
 if /i "%~1"=="check" exit /b 0
 if /i "%~1"=="setup" exit /b 0
 if /i "%~1"=="demo" goto demo
+if /i "%~1"=="live" goto live
 "%RUNTIME%" run.py
+if not "%ERRORLEVEL%"=="0" goto fail
+exit /b 0
+
+:live
+"%RUNTIME%" -I live_dashboard.py
 if not "%ERRORLEVEL%"=="0" goto fail
 exit /b 0
 

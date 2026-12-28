@@ -1,15 +1,382 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TraceLens • Understand a slowdown</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a111a">
+<meta name="referrer" content="no-referrer">
+<title>TraceLens • Activity monitor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f0f6f6;color:#102d41;font:17px/1.55 system-ui,sans-serif}header{background:#0c273b;color:white}main,nav,.wrap{max-width:1130px;margin:auto;padding:0 5%}nav,.strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding-top:26px;padding-bottom:26px}b{font-size:23px;letter-spacing:-1px}nav a{color:#a9f5dd}.wrap{padding-top:55px;padding-bottom:110px}h1,h2,h3{line-height:1.07;letter-spacing:-.045em;margin:0}h1{font-size:clamp(42px,6.2vw,80px);max-width:900px}h1 em{font-style:normal;color:#8feacf}p{max-width:710px;color:#435b6a}header p{color:#d3e5eb;font-size:19px;margin:24px 0 30px}small{display:block;font-size:13px;font-weight:700;letter-spacing:.11em;color:#167765}header small{color:#98ebd3;margin-bottom:19px}a{color:#00675d;text-underline-offset:4px;font-weight:650}.cta{display:inline-block;border-radius:9px;background:#91ebd2;padding:14px 21px;color:#102d41;text-decoration:none}.cta:hover{background:#c8ffef}figure{margin:-62px 0 54px}img{width:100%;display:block;border-radius:14px;box-shadow:0 16px 36px #102d411a}figcaption{font-size:14px;color:#526878;margin-top:14px}h2{font-size:38px;margin:16px 0 24px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:18px}article{padding:24px;background:white;border-radius:14px;border:1px solid #dce7ea}h3{font-size:23px;margin:14px 0}article p{font-size:16px;margin:0}footer{margin:54px 0;padding-top:32px;border-top:1px solid #c8d9dc}.strip{font-size:15px}svg{vertical-align:middle;margin-right:6px}a:focus-visible{outline:4px solid #da832c;outline-offset:4px}
-</style></head>
-<body><header><nav><b><svg width="31" height="31" viewBox="0 0 31 31" aria-hidden="true"><rect width="31" height="31" rx="7" fill="#91ebd2"/><path d="M4 16H10L14 7L18 24L21 16H27" fill="none" stroke="#102d41" stroke-width="2.3" stroke-linejoin="round"/></svg>TraceLens</b><a href="#how">How it works ↓</a></nav>
-<div class="wrap"><small>2.0 &nbsp; / &nbsp; WINDOWS DESKTOP PREVIEW</small><h1>Why did my PC <em>slow down?</em></h1><p>Follow a spike in CPU, memory or disk activity to the apps using those resources. See what changed and decide what deserves a closer look.</p>
-<a class="cta" href="alert-quality.html">Try the alert simulator →</a><p style="font-size:14px;margin:14px 0 0">Fictional data • Opens locally • No device access</p></div></header>
-<main><figure><a href="assistant.png"><img src="assistant.png" width="1200" height="772" style="height:auto" alt="TraceLens Assistant showing Studio as the busiest CPU user"></a><figcaption>Simulated video export. Studio uses the most CPU while the browser holds more memory. Open the screenshot to zoom.</figcaption></figure>
-<small id="how">A QUICK TOUR</small><h2>From a spike to an explanation</h2><section>
-<article><small>01 / OBSERVE</small><h3>See the change</h3><p>The desktop app samples system activity about once a second. Open Assistant to compare apps by CPU, memory, I/O or TCP connection count.</p></article>
-<article><small>02 / ASK</small><h3>Follow the evidence</h3><p>Choose a question in English, Gujarati or Hindi. Local rules explain the readings and suggest what to check while the slowdown is happening.</p></article>
-<article><small>03 / REVIEW</small><h3>Investigate alerts</h3><p>Isolation Forest highlights unusual activity. A normal video export can trigger a review. Check the timing and look at Windows Security separately.</p></article></section>
-<footer><h2>Explore the trade-off</h2><p>In the simulator, change the alert threshold and compare how many ordinary activities get flagged and how many unusual examples are missed. The exercise uses 200 simulated intervals.</p><div class="strip"><a href="alert-quality.html">Open the interactive lab →</a><a href="release-review.html">Read a sample model review →</a></div><p style="font-size:14px">The browser demo cannot monitor your computer. The Windows app is a local review tool. Keep your existing antivirus enabled.</p></footer></main></body></html>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f17;--panel:#101b28;--line:#233345;--f:#f1f6fc;--dim:#a4b6c9;--a:#63ebc1;--b:#80adff;--c:#bc9bff;--d:#ffbd7b}
+body{margin:0;background:var(--bg);color:var(--f);font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,a,select{font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+button,select,.button{border:1px solid #32475b;background:#142437;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;white-space:nowrap}
+button:hover,select:hover,.button:hover{border-color:var(--a)}
+a:hover{color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-bottom:1px solid var(--line);background:#0c1520}
+nav,main{max-width:1330px;padding:0 4%;margin:auto}
+nav,.row,.brand,.group,.key,.reading,footer{display:flex;align-items:center;gap:14px}
+.row,footer{justify-content:space-between}
+nav{height:72px;gap:32px}
+nav a,footer a{color:var(--dim);font-size:14px;font-weight:500}
+.brand{font-size:23px;color:var(--f);font-weight:725;letter-spacing:-1px;gap:10px;margin-right:14px}
+nav .active{color:var(--a);border-bottom:2px solid var(--a);line-height:70px}
+.right{margin-left:auto}
+main{padding-bottom:26px}
+.heading{margin:26px 0 20px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,33px);letter-spacing:-1.3px;line-height:1.3}
+h2{font-size:18px;letter-spacing:-.45px}
+p,.muted,small{color:var(--dim)}
+small{font-size:12px}
+.group,.key{gap:9px;flex-wrap:wrap}
+.source{font-size:13px;margin-top:6px;color:var(--dim)}
+.badge{background:#372b20;color:var(--d);font-weight:600;font-size:12px;letter-spacing:.15px;padding:4px 9px;border-radius:6px}
+.green,.primary{color:var(--a);background:#11362f}
+.primary{background:var(--a);color:#0b231e;border-color:transparent}
+.primary:hover{background:#97f7d7;color:#071c17}
+.cards,.panels{display:grid;gap:15px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panels{grid-template-columns:minmax(0,2.05fr) minmax(320px,1fr);margin:16px 0}
+.box,.stat{background:var(--panel);border-radius:15px;border:1px solid var(--line);min-width:0;overflow:hidden}
+.box{padding:21px 23px}
+.stat{text-align:left;padding:17px 19px 0;font-weight:500;white-space:normal;position:relative;color:var(--f)}
+.stat[aria-pressed=true]{border-color:var(--tone)}
+.stat:hover{background:#152334}
+.stat .row{color:#cad7e4;font-size:14px}
+.stat svg{width:21px;height:21px;color:var(--tone)}
+.reading{gap:7px;align-items:baseline;font-size:clamp(25px,3vw,35px);font-weight:650;letter-spacing:-1.1px;line-height:1.3;margin:5px 0 1px}
+.reading small{letter-spacing:0;font-size:15px;font-weight:500;color:var(--tone)}
+.stat canvas{width:calc(100% + 38px);margin:0 -19px;height:54px}
+canvas{display:block}
+.dot{height:8px;width:8px;border-radius:50%;background:var(--a);display:inline-block;flex-shrink:0}
+#clock{font:13px ui-monospace,monospace;color:#ccdae7}
+#toggle{min-width:94px}
+#plot{width:100%;height:210px;touch-action:pan-y}
+.plotwrap{position:relative;margin-top:16px}
+#tip{position:absolute;pointer-events:none;font-size:12px;top:5px;padding:7px 11px;background:#050b13;border:1px solid #42556a;border-radius:7px;white-space:pre-line}
+.key{font-size:13px;color:var(--dim);gap:8px}
+.seg{display:flex;gap:3px;border:1px solid #2d3e50;border-radius:8px;padding:3px;background:#0b1420}
+.seg button{border:0;color:var(--dim);background:none;padding:4px 11px;font-size:12px;border-radius:5px}
+.seg button[aria-pressed=true]{background:#294059;color:white}
+.mini{font-size:11px;letter-spacing:1.2px;color:var(--dim);font-weight:700}
+.scenarios{border-top:1px solid var(--line);padding-top:16px;flex-wrap:wrap;margin-top:8px;gap:10px}
+.scenarios button{background:#172839;padding:7px 12px}
+.scenarios button[aria-pressed=true]{color:var(--a);background:#12362f;border-color:#276854}
+#verdict{font-size:28px;line-height:1.3;font-weight:650;letter-spacing:-.9px;margin:20px 0 5px}
+#desc{font-size:13px;min-height:44px}
+#strip{display:flex;gap:3px;margin:15px 0 8px}
+#strip i{height:32px;flex:1;background:#253446;border-radius:3px}
+#score{font-family:ui-monospace,monospace}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#browser{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--dim);margin-top:7px}
+#browser strong{font-size:16px;color:var(--f);font-weight:600}
+#feed{margin-top:15px}
+.event{display:grid;align-items:center;grid-template-columns:85px 112px 1fr 76px;gap:12px;border-top:1px solid var(--line);padding:11px 0;font-size:13px}
+.event time,.event span:last-child{font:12px ui-monospace,monospace;color:var(--dim)}
+.event span:last-child{text-align:right}
+footer{flex-wrap:wrap;color:var(--dim);font-size:12px;padding:20px 0}
+footer a{font-size:13px;color:var(--a)}
+dialog{max-width:min(470px,92%);background:var(--panel);color:var(--f);border:1px solid #395267;border-radius:18px;padding:26px;line-height:1.7}
+dialog::backdrop{background:#010610bd}
+dialog p,dialog ol{margin:15px 0}
+dialog ol{padding-left:22px}
+dialog li{margin-bottom:8px}
+#msg{margin:0 0 15px;color:var(--d)}
+@media(max-width:920px){.panels{grid-template-columns:1fr}.cards{gap:10px}.stat{padding:14px 12px 0}.stat canvas{width:calc(100% + 24px);margin:0 -12px}nav{gap:18px}.stat .row{gap:5px}#desc{min-height:auto}}
+@media(max-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}nav{height:59px;gap:12px}.brand{margin:0;font-size:20px}nav .active,nav .optional{display:none}nav a{font-size:12px}.heading{margin:16px 0}.heading>.group{width:100%}#toggle{margin-left:auto}.box{padding:16px}.box>.row{flex-wrap:wrap;gap:8px}#plot{height:170px}.event{grid-template-columns:66px 1fr 60px;gap:6px}.event span:nth-child(3){grid-row:2;grid-column:1/-1;color:var(--dim)}.stat canvas{height:42px}.stat .row{font-size:13px}.reading small{font-size:12px}.scenarios button{padding:6px 9px}.source{font-size:12px}.badge{font-size:11px}#scope{font-size:12px}.group{gap:7px}button,.button{padding:8px 10px}#toggle{min-width:auto}}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="#monitor"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#63ebc1"/><path d="M4 19H11L15 8L21 28L25 16H32" fill="none" stroke="#10323a" stroke-linejoin="round" stroke-width="2.6"/></svg>TraceLens</a>
+<a href="#monitor" class="active">Monitor</a>
+<a href="alert-quality.html" id="labLink">Alert lab</a><a href="release-review.html" class="optional" id="reportLink">Model review</a>
+<a class="right" href="https://github.com/Vishal-4773/TraceLens" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</nav></header>
+<main id="monitor">
+<section class="row heading">
+<div><h1>System overview</h1><div class="group source"><span class="badge" id="mode">Simulated PC</span><span id="scope">Interactive demo · 1 s updates</span></div></div>
+<div class="group"><span class="dot" id="pulse"></span><time id="clock">--:--:--</time>
+<button id="toggle">Ⅱ &nbsp; Pause</button><button class="primary" id="pc">Monitor my PC</button></div>
+</section>
+<p hidden id="msg" role="status"></p>
+<noscript>Enable JavaScript to view the activity graphs.</noscript>
+<section id="cards" class="cards" aria-label="Resource graphs"></section>
+<div class="panels">
+<section class="box">
+<div class="row"><h2 id="title">Resource history</h2><div class="seg" id="ranges"><button>15s</button><button>30s</button><button aria-pressed="true">60s</button></div></div>
+<div class="group" id="legend" style="margin-top:10px"></div>
+<div class="plotwrap"><canvas id="plot" aria-label="Recent readings over time" role="img"></canvas><div id="tip" hidden></div></div>
+<div class="row scenarios" id="sim"><span class="mini">SIMULATE</span><div id="work" class="group"><button>Auto</button><button>Video export</button><button>Backup</button><button>Download</button></div></div>
+<div hidden class="scenarios" id="host">This PC · Disk read + write · Network receive + send</div>
+</section>
+<section class="box">
+<div class="row"><h2>Anomaly monitor</h2><span class="mini">ML</span></div>
+<div id="verdict">Learning</div><p id="desc"></p>
+<div id="strip" aria-hidden="true"></div>
+<div class="row"><small id="summary">Last 30 samples</small><small id="score"></small></div>
+<hr>
+<div class="row"><span class="mini">THIS BROWSER TAB</span><span class="key"><i class="dot"></i><span id="tabState">Live</span></span></div>
+<div id="browser"><span><strong id="fps">—</strong> FPS</span><span><strong id="lag">—</strong> ms timer delay</span></div>
+<canvas id="tabGraph" style="height:34px;width:100%;margin:6px 0" aria-label="Live animation frame rate of this tab"></canvas><small>Actual frame rate of this browser tab.</small>
+<hr><div class="row"><span class="muted">Isolation Forest</span><button id="why">How it works</button></div>
+</section></div>
+<section class="box"><div class="row"><h2>Recent activity</h2><small id="note">Simulated events</small></div><div id="feed"></div></section>
+<footer><span>TraceLens · An alert means unusual activity. It cannot confirm malware.</span><a id="get" href="https://github.com/Vishal-4773/TraceLens/archive/refs/heads/main.zip">Download Windows source ↓</a></footer>
+</main>
+<dialog id="modal"><h2 id="modalTitle"></h2><div id="body"></div><form method="dialog"><button class="primary">Close</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const local=location.hostname==='127.0.0.1' && /^\/session\/[a-f0-9]{32}\/$/.test(location.pathname);
+const names=['CPU','Memory','Disk I/O','Network'],units=['%','%','MB/s','Mbps'];
+const tones=['#63ebc1','#80adff','#bc9bff','#ffbd7b'];
+const icons=['M6 6H18V18H6ZM9 9H15V15H9ZM9 3V6M15 3V6M9 18V21M15 18V21M3 9H6M3 15H6M18 9H21M18 15H21','M2 6H22V17H2ZM6 10V13M10 10V13M14 10V13M18 10V13M6 17V20M12 17V20M18 17V20','M5 4H19L22 14V20H2V14ZM2 14H22M6 17H8','M2 9Q12 0 22 9M5 13Q12 6 19 13M8 17Q12 13 16 17M12 20H12.1'];
+let rows=[],events=[],running=true,range=60,selected=0,hover=null,seq=0,choice=0,left=0,previous='',model=null,training=[];
+const finite=Number.isFinite, clock=t=>new Date(t).toTimeString().slice(0,8);
+function display(x){return finite(x)?x.toFixed(x>=100?0:1):'—'}
+function rng(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+// A compact browser-specific Isolation Forest, separate from the desktop profile.
+function forest(samples){
+  const random=rng(24), n=samples.length;
+  const c=[0,0];for(let i=2;i<=n;i++)c[i]=c[i-1]+2/i;
+  function tree(a,d){
+    if(a.length<2||d>=Math.ceil(Math.log2(n)))return d+c[a.length];
+    const axes=[];
+    for(let j=0;j<a[0].length;j++){
+      const z=a.map(v=>v[j]),lo=Math.min(...z),hi=Math.max(...z);
+      if(hi>lo)axes.push([j,lo,hi]);
+    }
+    if(!axes.length)return d+c[a.length];
+    const [j,l,h]=axes[Math.floor(random()*axes.length)],q=l+(h-l)*random();
+    const low=[],high=[];a.forEach(v=>(v[j]<=q?low:high).push(v));
+    if(!high.length)return d+c[a.length];
+    return {j,q,a:tree(low,d+1),b:tree(high,d+1)};
+  }
+  const trees=Array.from({length:96},()=>tree(samples,0));
+  function score(v){
+    let sum=0;
+    for(let t of trees){while(typeof t!=='number')t=v[t.j]<=t.q?t.a:t.b;sum+=t}
+    return 2**(-sum/trees.length/c[n]);
+  }
+  const limit=samples.map(score).sort((a,b)=>a-b)[Math.ceil(n*.95)-1];
+  const med=samples[0].map((_,j)=>samples.map(x=>x[j]).sort((a,b)=>a-b)[Math.floor(n/2)]);
+  return {margin:x=>limit-score(x),med};
+}
+const random=rng(815);
+function sample(kind,t){
+  const x=[23+6*Math.sin(t/4)+random()*12,54+3*Math.sin(t/8)+random()*2,1+random()**3*12,2+random()**2*18];
+  if(kind===1){x[0]=79+random()*18;x[1]+=17;x[2]+=29+random()*11}
+  if(kind===2){x[0]+=15;x[2]+=118+random()*40;x[1]+=5}
+  if(kind===3){x[2]+=15;x[3]+=110+random()*65;x[0]+=10}
+  return x;
+}
+const labels=['Ordinary activity','Video export','File backup','Download'];
+function log(t,type,text,value){
+  events.unshift([clock(t),type,text,value]);events.length=Math.min(6,events.length);
+}
+let featureKey='0,1,2,3';
+function push(t,x,kind){
+  const axes=[0,1,2,3].filter(j=>finite(x[j])),values=axes.map(j=>x[j]);
+  if(local&&axes.join(',')!==featureKey){
+    featureKey=axes.join(',');model=null;training=[];
+    log(t,'Counters',axes.length?'Learning from '+axes.map(j=>names[j]).join(', ')+'.':'No counters available.','');
+  }
+  const wasReady=Boolean(model);
+  if(!model&&values.length){
+    training.push(values);
+    if(training.length>=40){
+      if(new Set(training.map(v=>v.join(','))).size>=5){model=forest(training);log(t,'Baseline','Local baseline trained on 40 readings.','')}
+      else training.shift();
+    }
+  }
+  const margin=wasReady&&model?model.margin(values):null;
+  const prev=rows.at(-1),flag=margin!==null&&margin<0;
+  const row={t,x,margin,flag,kind,detail:''};
+  if(margin!==null){
+    const gaps=values.map((v,j)=>Math.abs(v-model.med[j])/Math.max(1,model.med[j]));
+    const k=gaps.indexOf(Math.max(...gaps)),j=axes[k];
+    row.detail=names[j]+' '+display(x[j])+units[j]+' · baseline '+display(model.med[k])+units[j];
+  }
+  if(!local&&kind!==previous)log(t,'Scenario',labels[kind]+(kind?' started.':' resumed.'),'');
+  if(flag&&!prev?.flag)log(t,'Review',row.detail,margin.toFixed(3));
+  if(!flag&&prev?.flag&&margin!==null)log(t,'Typical','Activity returned to the typical range.',margin.toFixed(3));
+  if(local&&!prev)log(t,'Connected','Receiving aggregate readings from this PC.','');
+
+  rows.push(row);if(rows.length>60)rows.shift();previous=kind;
+}
+function next(t){
+  if(rows.length&&t-rows.at(-1).t>2500)rows=[];
+  const n=seq++%60;
+  const kind=left>0?choice:n<11?0:n<20?1:n<35?0:n<41?2:n<52?0:3;
+  push(t,sample(kind,seq),kind);
+  if(left>0)left--;else choice=0;
+}
+function cards(){
+  names.forEach((name,j)=>{
+    const el=document.createElement('button');el.className='stat';el.style.setProperty('--tone',tones[j]);
+    el.innerHTML='<span class="row">'+name+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[j]+'"/></svg></span><span class="reading"><span id="val'+j+'">—</span><small>'+units[j]+'</small></span><canvas id="c'+j+'" aria-hidden="true"></canvas>';
+    el.onclick=()=>{selected=j;hover=null;draw()};$('cards').append(el);
+  })
+}
+function chart(canvas,series,mini=false,source=rows){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  if(!w||!h)return;
+  const g=canvas.getContext('2d');canvas.width=w*dpr;canvas.height=h*dpr;g.scale(dpr,dpr);
+  const count=mini?30:range, data=source.slice(-count),l=mini?0:46,r=mini?w:w-10,b=mini?h:h-28,top=mini?5:12;
+  const vs=data.flatMap(row=>series.map(j=>row.x[j])).filter(finite);
+  const percent=series[0]<2;
+  const max=(!mini&&percent)?100:Math.max(1,...vs)*1.12;
+  const min=mini&&vs.length?Math.max(0,Math.min(...vs)-Math.max(2,max*.07)):0;
+  const X=i=>r-(data.length-1-i)*(r-l)/(count-1),Y=v=>b-(v-min)/(max-min)*(b-top);
+  if(!mini){
+    g.font='12px system-ui';g.fillStyle='#9eb1c5';g.strokeStyle='#263748';g.lineWidth=1;
+    for(let k=0;k<=4;k++){
+      const y=top+(b-top)*k/4;
+      g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();
+      g.fillText((max*(1-k/4)).toFixed(max<5?1:0)+(percent?'%':''),0,y+4);
+      g.textAlign=k===4?'right':k===0?'left':'center';
+      g.fillText(k===4?'Latest':'−'+Math.round((count-1)*(4-k)/4)+'s',l+(r-l)*k/4,h-4);g.textAlign='left';
+    }
+  }
+  for(const j of series){
+    const color=tones[j],fill=g.createLinearGradient(0,top,0,b);
+    fill.addColorStop(0,color+(mini?'42':'32'));fill.addColorStop(1,color+'01');
+    let i=0;
+    while(i<data.length){
+      if(!finite(data[i].x[j])){i++;continue}
+      const start=i;g.beginPath();
+      while(i<data.length&&finite(data[i].x[j])){g.lineTo(X(i),Y(data[i].x[j]));i++}
+      g.strokeStyle=color;g.lineWidth=mini?1.8:2.3;g.lineJoin='round';g.stroke();
+      g.lineTo(X(i-1),b);g.lineTo(X(start),b);g.closePath();g.fillStyle=fill;g.fill();
+      if(!mini){g.beginPath();g.arc(X(i-1),Y(data[i-1].x[j]),3.7,0,7);g.fillStyle=color;g.fill()}
+    }
+  }
+  if(mini)return;
+  $('tip').hidden=true;
+  if(hover!==null&&data.length){
+    const i=Math.max(0,Math.min(data.length-1,Math.round(data.length-1-(r-hover)*(count-1)/(r-l))));
+    const x=X(i);g.strokeStyle='#c1dae9';g.beginPath();g.moveTo(x,top);g.lineTo(x,b);g.stroke();
+    $('tip').textContent=clock(data[i].t)+'\n'+series.map(j=>names[j]+' '+display(data[i].x[j])+units[j]).join('\n');
+    $('tip').hidden=false;$('tip').style.left=Math.max(0,Math.min(w-$('tip').offsetWidth,x+9))+'px';
+  }
+}
+function series(){return selected<2?[selected,1-selected]:[selected]}
+function draw(){
+  const last=rows.at(-1);
+  chart($('tabGraph'),[0],true,tabHistory);
+  for(let j=0;j<4;j++){
+    $('val'+j).textContent=display(last?.x[j]);$('cards').children[j].setAttribute('aria-pressed',j===selected);
+    chart($('c'+j),[j],true);
+  }
+  $('title').textContent=selected<2?'Resource history':names[selected]+' history';
+  $('legend').innerHTML=series().map(j=>'<span class="key"><i class="dot" style="background:'+tones[j]+'"></i>'+names[j]+' ('+units[j]+')</span>').join(' ');
+  chart($('plot'),series());
+  if(last)$('clock').textContent=clock(last.t);
+  $('verdict').textContent=!last?'Connecting…':last.margin===null?(!last.x.some(finite)?'Unavailable':'Learning '+training.length+'/40'):last.flag?'Review activity':'Typical activity';
+  $('verdict').style.color=last?.flag?'var(--d)':'var(--a)';
+  $('desc').textContent=last?.detail||(!last?'Waiting for the local monitor.':!last.x.some(finite)?'No counters are available.':'Collecting varied readings from this computer.');
+  $('score').textContent=last?.margin!=null?'Margin '+last.margin.toFixed(3):'No score';
+  const recent=rows.slice(-30);
+  $('summary').textContent=recent.filter(v=>v.flag).length+' flagged / '+recent.filter(v=>v.margin!=null).length+' scored';
+  $('strip').innerHTML=Array.from({length:30},(_,i)=>{
+    const row=recent[i+recent.length-30];
+    return '<i style="background:'+(row?.margin==null?'#26374a':row.flag?'var(--d)':'#3ea98e')+'"></i>'
+  }).join('');
+  if(!local){
+    $('scope').textContent=(last?labels[last.kind]:'Auto')+' · '+(left?left+' s left':'1 s updates');
+    Array.from($('work').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===choice))
+  }
+  $('feed').replaceChildren();
+  for(const event of events){
+    const div=document.createElement('div');div.className='event';
+    event.forEach((field,i)=>{
+      const el=document.createElement(['time','strong','span','span'][i]);el.textContent=field;
+      if(i===1)el.style.color=field==='Review'?'var(--d)':field==='Scenario'?'var(--b)':'var(--a)';
+      div.append(el)
+    });$('feed').append(div);
+  }
+}
+function show(title,html){$('modalTitle').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
+$('why').onclick=()=>show('How the monitor scores activity',
+  '<p>This browser version uses a separate 96-tree Isolation Forest. It scores CPU, memory, disk throughput and network throughput together.</p><p>'+
+  (local?'The first 40 varied readings from the available counters form a baseline. A change in available counters restarts learning.':'The dashboard starts with 60 synthetic readings. Its baseline uses 128 separate simulated samples of ordinary activity.')+
+  ' The threshold is the 95th percentile of baseline anomaly scores. A negative margin highlights an unusual reading.</p><p>Amber bars mark readings to review. The displayed comparison is the largest relative change from a median, not a diagnosis. The desktop app uses a separate model with more features.</p>');
+$('pc').onclick=()=>show(local?'This computer':'Monitor your Windows PC',local?
+  '<p>This dashboard reads aggregate counters from your local Python process. Disk and network totals cover all available devices. Close the launcher window to stop the server.</p>':
+  '<p>The system graphs here are simulated. Only the browser frame rate and timer delay are live measurements from this tab.</p><ol><li>Download and extract the updated project on Windows.</li><li>Use 64-bit Python 3.10 or newer. Double-click <b>LIVE.cmd</b> in the extracted folder.</li><li>Review the first-run dependency prompt. A new local dashboard opens with your actual readings.</li></ol><p>Close the launcher to stop monitoring. For the full desktop app, open START.cmd.</p><p><a class="button" href="'+$('get').href+'">Download project ZIP ↓</a></p>');
+$('plot').onpointermove=e=>{hover=e.clientX-$('plot').getBoundingClientRect().left;chart($('plot'),series())};
+$('plot').onpointerleave=()=>{hover=null;chart($('plot'),series())};
+for(const b of $('ranges').children)b.onclick=()=>{
+  range=parseInt(b.textContent);for(const x of $('ranges').children)x.setAttribute('aria-pressed',x===b);hover=null;draw()
+};
+Array.from($('work').children).forEach((b,i)=>b.onclick=()=>{
+  choice=i;left=i?12:0;if(!running)setRunning(true);
+  if(i===0)seq=0;
+  if(Date.now()-rows.at(-1).t<900)rows.pop();
+  next(Date.now());draw();schedule();
+});
+const tabHistory=[];
+let frames=0,lastTick=performance.now(),timer=null,busy=false,generation=0;
+function frame(){if(running&&!document.hidden)frames++;requestAnimationFrame(frame)}
+function schedule(){clearInterval(timer);frames=0;lastTick=performance.now();if(running&&!document.hidden)timer=setInterval(tick,1000)}
+function setRunning(on){
+  generation++;running=on;
+  $('toggle').textContent=on?'Ⅱ  Pause':'▶  Resume';$('tabState').textContent=on?'Live':'Paused';
+  $('pulse').style.background=on?'var(--a)':'var(--d)';schedule();
+  if(local&&on)readHost();
+}
+$('toggle').onclick=()=>setRunning(!running);
+async function readHost(){
+  if(busy||!running||document.hidden)return;
+  busy=true;
+  const gen=generation,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
+  try{
+    const res=await fetch('metrics',{cache:'no-store',signal:controller.signal,credentials:'omit'});
+    if(!res.ok)throw Error();
+    const {t,x}=await res.json();
+    if(!finite(t)||!Array.isArray(x)||x.length!==4||!x.every(v=>v===null||finite(v)&&v>=0))throw Error();
+    if(gen!==generation)return;
+    if(t!==rows.at(-1)?.t){
+      if(rows.length&&t-rows.at(-1).t>2500)rows=[];
+      push(t,x,null);
+    }
+    $('msg').hidden=true;$('scope').textContent=x.every(finite)?'This computer · 1 s sampling':'This PC · — means unavailable';$('pulse').style.background='var(--a)';draw();
+  }catch(e){
+    if(gen!==generation)return;
+    $('msg').hidden=false;$('msg').textContent='Local monitor disconnected. Last values are frozen. Restart LIVE.cmd to open a new session.';
+    $('scope').textContent='Disconnected';$('pulse').style.background='var(--d)';
+    $('verdict').textContent='No live data';$('desc').textContent='Waiting for the local monitor.';
+  }finally{busy=false;clearTimeout(timeout)}
+}
+function tick(){
+  const now=performance.now(),delta=now-lastTick;lastTick=now;
+  $('fps').textContent=Math.round(frames*1000/delta);tabHistory.push({x:[Number($('fps').textContent)]});if(tabHistory.length>30)tabHistory.shift();
+  frames=0;$('lag').textContent=Math.max(0,delta-1000).toFixed(1);
+  if(local){chart($('tabGraph'),[0],true,tabHistory);readHost()}else{next(Date.now());draw()}
+}
+document.addEventListener('visibilitychange',()=>{generation++;schedule();if(!document.hidden&&local)readHost()});
+window.addEventListener('resize',draw);
+cards();
+if(local){
+  $('mode').textContent='Local PC';$('mode').className='badge green';$('work').hidden=true;$('sim').hidden=true;$('host').hidden=false;
+  $('scope').textContent='Connecting';$('pc').textContent='Local details';$('note').textContent='Local readings';readHost();
+}else{
+  model=forest(Array.from({length:128},(_,i)=>sample(0,i)));
+  const now=Date.now();seq=5;
+  for(let i=59;i>=0;i--)next(now-i*1000);
+}
+if(location.protocol==='file:'){
+  for(const [id,path] of [['labLink','alert-quality'],['reportLink','release-review']]){
+    if(!$(id).getAttribute('href').startsWith('#')&&!location.pathname.toLowerCase().endsWith('/docs/index.html'))
+      $(id).href='https://vishal-4773.github.io/TraceLens/'+path+'.html';
+  }
+}
+draw();schedule();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
